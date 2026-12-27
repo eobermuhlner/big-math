@@ -800,6 +800,14 @@ public class BigDecimalMathTest {
 	}
 
 	@Test
+	public void testSqrtTiny() {
+		MathContext mc = new MathContext(1000, RoundingMode.HALF_UP);
+		assertEquals(0, new BigDecimal("1E-162").compareTo(BigDecimalMath.sqrt(new BigDecimal("1E-324"), mc)));
+		assertEquals(0, new BigDecimal("5E-163").compareTo(BigDecimalMath.sqrt(new BigDecimal("2.5E-325"), MC)));
+		assertEquals(0, new BigDecimal("3E-160").compareTo(BigDecimalMath.sqrt(new BigDecimal("9E-320"), MathContext.DECIMAL32)));
+	}
+
+	@Test
 	public void testSqrtHuge() {
 		// Result from wolframalpha.com: sqrt(1e399)
 		BigDecimal expected = new BigDecimal("3.1622776601683793319988935444327185337195551393252168E199");
