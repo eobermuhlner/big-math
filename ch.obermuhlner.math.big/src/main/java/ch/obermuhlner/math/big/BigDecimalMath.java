@@ -28,6 +28,7 @@ public class BigDecimalMath {
 
 	private static final BigDecimal ONE_HUNDRED_EIGHTY = valueOf(180);
 
+	private static final BigDecimal DOUBLE_MIN_NORMAL = BigDecimal.valueOf(Double.MIN_NORMAL);
 	private static final BigDecimal DOUBLE_MAX_VALUE = BigDecimal.valueOf(Double.MAX_VALUE);
 
 	private static volatile BigDecimal log2Cache;
@@ -789,6 +790,13 @@ System.out.println(BigDecimalMath.roundWithTrailingZeroes(new BigDecimal("0.0000
 			return ZERO;
 		case -1:
 			throw new ArithmeticException("Illegal sqrt(x) for x < 0: x = " + x);
+		}
+
+		// Avoid starting Newton's iteration with a subnormal double or zero.
+		if (x.compareTo(DOUBLE_MIN_NORMAL) < 0) {
+			int halfExponent = exponent(x) / 2;
+			BigDecimal scaled = x.scaleByPowerOfTen(-2 * halfExponent);
+			return sqrt(scaled, mathContext).scaleByPowerOfTen(halfExponent);
 		}
 
 		int maxPrecision = mathContext.getPrecision() + 6;
